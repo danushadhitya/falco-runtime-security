@@ -1,9 +1,9 @@
-name: Monthly Maintenance Reminder
+name: Quarterly Maintenance Reminder
 
 on:
   schedule:
-    # Runs at 09:00 UTC on the 1st day of every month
-    - cron: '0 9 1 * *'
+    # Runs at 09:00 UTC on the 1st day of Jan, Apr, Jul, Oct (every 3 months)
+    - cron: '0 9 1 1,4,7,10 *'
   workflow_dispatch: {}   # allows manual trigger for testing
 
 permissions:
@@ -13,28 +13,28 @@ jobs:
   create-reminder-issue:
     runs-on: ubuntu-latest
     steps:
-      - name: Create monthly maintenance issue
+      - name: Create quarterly maintenance issue
         uses: actions/github-script@v7
         with:
           script: |
             const now = new Date();
             const monthYear = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
 
-            const title = `Monthly Maintenance Checklist — ${monthYear}`;
+            const title = `Quarterly Maintenance Checklist — ${monthYear}`;
 
-            const body = `## Monthly Maintenance Checklist — ${monthYear}
+            const body = `## Quarterly Maintenance Checklist — ${monthYear}
 
             - [ ] **Rotate AWS credentials**
             - [ ] **Check Python versions** — identify any nearing/reaching end-of-support
             - [ ] **Check Composer & npm packages** — review outdated/vulnerable dependencies
             - [ ] **Random log checks** — spot-check logs for unexpected events/errors
 
-            _This issue was created automatically by the Monthly Maintenance Reminder workflow._`;
+            _This issue was created automatically by the Quarterly Maintenance Reminder workflow._`;
 
             await github.rest.issues.create({
               owner: context.repo.owner,
               repo: context.repo.repo,
               title: title,
               body: body,
-              labels: ['maintenance', 'recurring']
+              type: 'Task'
             });
